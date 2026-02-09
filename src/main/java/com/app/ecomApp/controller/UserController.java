@@ -1,5 +1,7 @@
 package com.app.ecomApp.controller;
 
+import com.app.ecomApp.dto.UserRequest;
+import com.app.ecomApp.dto.UserResponse;
 import com.app.ecomApp.model.User;
 import com.app.ecomApp.service.UserService;
 import lombok.RequiredArgsConstructor;
@@ -16,27 +18,25 @@ public class UserController {
     private final UserService userService;
 
     @GetMapping()
-    public ResponseEntity<List<User>> getAllUsers()
+    public ResponseEntity<List<UserResponse>> getAllUsers()
     {
         return ResponseEntity.ok().body(userService.fetchAllUsers());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<User> getUser(@PathVariable long id)
+    public ResponseEntity<UserResponse> getUser(@PathVariable long id)
     {
-        return userService.fetchUser(id)
-                .map(ResponseEntity::ok)
-                .orElseGet(()->ResponseEntity.notFound().build());
+        return userService.fetchUser(id)!=null?ResponseEntity.ok(userService.fetchUser(id)):ResponseEntity.notFound().build();
     }
 
     @PostMapping()
-    public ResponseEntity<User> createUser(@RequestBody User user)
+    public ResponseEntity<UserResponse> createUser(@RequestBody UserRequest user)
     {
         return ResponseEntity.ok(userService.addUser(user));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<String> upadteUser(@PathVariable long id,@RequestBody User updatedUser)
+    public ResponseEntity<String> upadteUser(@PathVariable long id,@RequestBody UserRequest updatedUser)
     {
         return userService.updateUser(id,updatedUser)?
                 ResponseEntity.ok("user updated successfully"):
